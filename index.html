@@ -1,0 +1,1157 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agrochemical Sales Dashboard</title>
+<meta name="claude:search" content="An agrochemical sales dashboard built on the sales register: staff upload the monthly register as an Excel or CSV file, every row is checked, and the MD dashboard updates from the saved months. The dashboard has a board brief, a sales bridge, customer health, price slippage, a due-date view and a fix list of data faults. Also called a sales MIS or a management dashboard.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#e7e4df,#171513);--panel:light-dark(#ffffff,#211e1b);--ink:light-dark(#141210,#efebe6);--mute:light-dark(#5d5853,#a59f98);--rule:light-dark(#d3cec7,#3a3530);--brick:light-dark(#c8371e,#ec6a4f);--soft:light-dark(#f3f1ed,#2a2622);
+--c1:light-dark(#1d4f91,#79a6e6);--c2:light-dark(#c8371e,#ec6a4f);--c3:light-dark(#2e7d4f,#62bd88);--c4:light-dark(#a8730c,#dcaa45);--c5:light-dark(#6b4c9a,#a88ad6);--c6:light-dark(#5d5853,#a59f98);
+--font-anthropic-sans:"Schibsted Grotesk",system-ui,sans-serif;--font-anthropic-serif:"Schibsted Grotesk",system-ui,sans-serif;
+--color-fg:var(--ink);--color-fg-muted:var(--mute);--color-bg:var(--soft);--color-panel:var(--panel);--color-border-line:var(--rule);
+--color-bad:light-dark(#b8321b,#ef6a50);--color-warn:light-dark(#c08410,#e0a93a);--color-ok:light-dark(#2e7d4f,#5cb883);
+--cds-chart-muted:light-dark(#b9b3ab,#5a544e);--cds-chart-reference:light-dark(#8a847d,#7d776f);--cds-chart-grid:var(--rule);--cds-chart-axis:var(--rule);
+--cds-text-secondary:var(--mute);--cds-surface-popover:var(--panel);--cds-border:var(--rule);--cds-shadow-popover:0 4px 16px rgba(0,0,0,.14);
+--cds-radius:4px;--cds-gap-xs:4px;--cds-gap-sm:8px;--cds-gap-md:14px;--cds-gap-lg:22px;--cds-pad-sm:6px;--cds-pad-md:10px;--cds-pad-lg:16px;
+--cds-font-size-caption:13px;--cds-font-size-body:15px;--cds-font-size-heading:18px;--cds-font-size-title:28px;--cds-font-weight-medium:600}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--font-anthropic-sans);overflow-x:clip}
+a{color:inherit;text-underline-offset:3px}
+button,select,input,textarea{font:inherit}
+:focus-visible{outline:2px solid var(--brick);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:22px 18px 48px}
+.top{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:end;justify-content:space-between;border-bottom:2px solid var(--ink);padding-bottom:12px}
+.top h1{font-size:clamp(30px,5vw,46px);line-height:1.05;margin:0;font-weight:700;letter-spacing:-.01em}
+.top .meta{margin:6px 0 0;color:var(--mute);font-size:14px}
+nav.tabs{display:flex;gap:0;flex-wrap:wrap}
+nav.tabs a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;font-weight:600;text-decoration:none;border:1px solid var(--ink);margin-left:-1px;background:var(--panel)}
+nav.tabs a:first-child{margin-left:0}
+nav.tabs a[aria-current=page]{background:var(--ink);color:var(--bg)}
+.view{margin-top:22px}
+.view[hidden]{display:none}
+.banner{background:var(--panel);border:1px solid var(--rule);border-left:4px solid var(--brick);padding:14px 16px;margin:0 0 18px}
+.banner b{display:block;font-size:17px}
+.pj .dash-select{font:inherit;font-size:14px;min-height:40px;padding:6px 8px;border:1px solid var(--rule);background:var(--panel);color:var(--ink);border-radius:var(--cds-radius)}
+.pj .dash-skeleton{color:var(--mute)}
+.pj .btn{min-height:40px}
+.pj .tile .val,.pj h1{font-weight:700}
+
+.pj { font-family: var(--font-anthropic-sans); color: var(--color-fg); display: flex; flex-direction: column; gap: var(--cds-gap-lg); }
+.pj h1 { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: 0; }
+.pj h2 { font-size: var(--cds-font-size-body); font-weight: var(--cds-font-weight-medium); margin: 0 0 2px; }
+.pj .sub { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); margin: 0; }
+.pj .lede { font-size: var(--cds-font-size-heading); line-height: 1.45; margin: var(--cds-gap-sm) 0 0; max-width: 62rem; }
+.pj .lede b { font-weight: var(--cds-font-weight-medium); }
+.pj .note { border-left: 3px solid var(--color-warn); padding: var(--cds-pad-sm) var(--cds-pad-md); background: var(--color-panel); border-radius: var(--cds-radius); font-size: var(--cds-font-size-caption); margin: 0; }
+.pj .filters { display: flex; flex-wrap: wrap; gap: var(--cds-gap-sm); align-items: center; }
+.pj .filters label { display: flex; flex-direction: column; gap: 2px; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.pj .filters select { min-width: 9rem; max-width: 16rem; }
+.pj .btn { font: inherit; font-size: var(--cds-font-size-caption); background-color: transparent; color: var(--color-fg); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: 6px 12px; cursor: pointer; align-self: flex-end; }
+.pj .btn:hover { background-color: var(--color-panel); }
+.pj .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: var(--cds-gap-md); }
+.pj .card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); min-width: 0; position: relative; }
+.pj .tile .lab { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin: 0; }
+.pj .tile .val { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: 4px 0 2px; white-space: nowrap; }
+.pj .tile .ctx { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin: 0; }
+.pj .tile.alert .val { color: var(--color-bad); }
+.pj .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: var(--cds-gap-md); }
+.pj .grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--cds-gap-md); }
+.pj .chart { position: relative; min-height: 220px; margin-top: var(--cds-gap-sm); }
+.pj .chart.short { min-height: 140px; }
+.pj .chart svg { display: block; width: 100%; overflow: visible; }
+.pj .chart text { fill: var(--cds-text-secondary); font-size: var(--cds-font-size-caption); font-family: var(--font-anthropic-sans); }
+.pj .chart text.ink { fill: var(--color-fg); }
+.pj .chart .domain, .pj .chart .tick line { stroke: var(--cds-chart-axis); }
+.pj .chart .grid line { stroke: var(--cds-chart-grid); }
+.pj .tip { position: absolute; pointer-events: none; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); box-shadow: var(--cds-shadow-popover); border-radius: var(--cds-radius); padding: 6px 10px; font-size: var(--cds-font-size-caption); white-space: nowrap; z-index: 5; }
+.pj .tip .m { color: var(--cds-text-secondary); }
+.pj .legend { display: flex; gap: var(--cds-gap-md); flex-wrap: wrap; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin: var(--cds-gap-xs) 0 0; padding: 0; list-style: none; }
+.pj .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+.pj .tbl-wrap { overflow-x: auto; margin-top: var(--cds-gap-sm); }
+.pj table { width: 100%; border-collapse: collapse; font-size: var(--cds-font-size-caption); }
+.pj th { text-align: left; font-weight: var(--cds-font-weight-medium); color: var(--color-fg-muted); padding: 6px 8px; border-bottom: 1px solid var(--color-border-line); white-space: nowrap; }
+.pj td { padding: 7px 8px; border-bottom: 1px solid var(--color-border-line); vertical-align: top; }
+.pj td.num, .pj th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pj .faults tbody tr { cursor: pointer; }
+.pj .faults tbody tr:hover { background-color: var(--color-bg); }
+.pj .faults tbody tr.on { background-color: var(--color-bg); box-shadow: inset 3px 0 0 var(--color-fg); }
+.pj .sev { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; font-weight: var(--cds-font-weight-medium); }
+.pj .sev::before { content: ""; width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+.pj .sev.High { color: var(--color-bad); } .pj .sev.High::before { background: var(--color-bad); }
+.pj .sev.Medium { color: var(--color-fg); } .pj .sev.Medium::before { background: var(--color-warn); }
+.pj .sev.Low { color: var(--color-fg-muted); } .pj .sev.Low::before { background: transparent; border: 1.5px solid var(--color-fg-muted); width: 6px; height: 6px; }
+.pj .why { color: var(--color-fg-muted); display: block; margin-top: 2px; }
+.pj .err { color: var(--color-bad); font-size: var(--cds-font-size-caption); }
+.pj .rows { display: flex; flex-direction: column; gap: 10px; margin-top: var(--cds-gap-sm); }
+.pj .seg { display: flex; height: 10px; gap: 2px; border-radius: 4px; overflow: hidden; margin-top: var(--cds-gap-sm); }
+.pj .kv { display: flex; justify-content: space-between; gap: var(--cds-gap-sm); font-size: var(--cds-font-size-caption); padding: 4px 0; border-bottom: 1px solid var(--color-border-line); }
+.pj .kv span:last-child { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pj details { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.pj details summary { cursor: pointer; color: var(--color-fg); }
+.pj details li { margin: 4px 0; }
+.pj .split { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: var(--cds-gap-md); }
+@media (max-width: 900px) { .pj .split { grid-template-columns: minmax(0, 1fr); } }
+.pj .brief { border-left: 3px solid var(--color-fg); }
+.pj .brief-list { margin: var(--cds-gap-sm) 0 0; padding-left: 1.4rem; display: flex; flex-direction: column; gap: 8px; font-size: var(--cds-font-size-body); line-height: 1.5; max-width: 70rem; }
+.pj .brief-list li::marker { color: var(--color-fg-muted); font-variant-numeric: tabular-nums; }
+.pj .brief-list b { font-weight: var(--cds-font-weight-medium); }
+.pj .tone { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; vertical-align: 1px; }
+.pj .toggle { display: flex; gap: 0; align-self: flex-end; }
+.pj .toggle .btn { border-radius: 0; }
+.pj .toggle .btn:first-child { border-radius: var(--cds-radius) 0 0 var(--cds-radius); }
+.pj .toggle .btn:last-child { border-radius: 0 var(--cds-radius) var(--cds-radius) 0; margin-left: -1px; }
+.pj .toggle .btn.on { background-color: var(--color-fg); color: var(--color-bg); border-color: var(--color-fg); }
+.pj .mv { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; align-items: center; font-size: var(--cds-font-size-caption); padding: 5px 0; border-bottom: 1px solid var(--color-border-line); }
+.pj .mv .bar { grid-column: 1 / -1; height: 6px; border-radius: 3px; }
+.pj .mv .v { font-variant-numeric: tabular-nums; white-space: nowrap; font-weight: var(--cds-font-weight-medium); }
+.pj .st { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+.pj .st::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--st); display: inline-block; }
+.pj .owner { font-weight: var(--cds-font-weight-medium); }
+.pj .donut { display: flex; align-items: center; gap: var(--cds-gap-md); flex-wrap: wrap; margin-top: var(--cds-gap-sm); }
+.pj .donut svg { flex: none; }
+.pj .donut .donut-big { font-size: 18px; font-weight: 600; fill: var(--color-fg); }
+.pj .donut-legend { list-style: none; margin: 0; padding: 0; flex: 1 1 160px; min-width: 0; font-size: var(--cds-font-size-caption); }
+.pj .donut-legend li { display: grid; grid-template-columns: 10px minmax(0, 1fr) auto auto; gap: 8px; align-items: center; padding: 4px 0; border-bottom: 1px solid var(--color-border-line); }
+.pj .donut-legend i { width: 10px; height: 10px; border-radius: 2px; }
+.pj .donut-legend .n { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pj .donut-legend .v { font-weight: 600; font-variant-numeric: tabular-nums; }
+.pj .donut-legend .a { color: var(--color-fg-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pj details.more { margin-top: var(--cds-gap-sm); }
+.pj details.more > summary { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); padding: 4px 0; }
+.pj details.more > :not(summary) { color: var(--color-fg); }
+.pj .tm-sub { fill: var(--color-fg-muted); font-size: 11px; }
+.pj h3.mini { font-size: var(--cds-font-size-body, 14px); margin: 0; }
+.pj .spark, .pj .meter { margin-top: 8px; position: relative; }
+.pj .fbar { position: sticky; top: 0; z-index: 20; background: var(--bg); padding: 10px 0 10px; margin: 0 0 4px; border-bottom: 1px solid var(--rule); }
+.pj .fbar .reset:not(:disabled) { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.pj .fbar .reset:disabled { opacity: .45; cursor: default; }
+.pj .active { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin-top: 8px; font-size: var(--cds-font-size-caption); }
+.pj .active[hidden], .pj .nomatch[hidden] { display: none; }
+.pj .active .lab { color: var(--color-fg-muted); }
+.pj .active .hint { color: var(--color-fg-muted); }
+.pj #active-chips { display: contents; }
+.pj .fchip { font: inherit; display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--ink); background: var(--panel); color: var(--ink); border-radius: 999px; padding: 3px 10px; cursor: pointer; }
+.pj .fchip::after { content: "×"; font-size: 15px; line-height: 1; color: var(--color-fg-muted); }
+.pj .fchip:hover { background: var(--soft); }
+.pj .nomatch { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; background: var(--panel); border: 1px solid var(--rule); border-left: 4px solid var(--brick); padding: 12px 14px; }
+.pj .btn.primary { background: var(--ink); color: var(--bg); border-color: var(--ink); align-self: center; }
+.pj.is-empty .pj-main > :not(.fbar):not(.sub) { display: none !important; }
+.confirm.ask { background: var(--soft); border-left: 3px solid var(--brick); padding: 8px 10px; }
+.mini.danger { border-color: var(--brick); color: var(--brick); font-weight: 600; }
+.warn.ask { flex-basis: 100%; margin: 0; }
+.warn.ask ul { margin: 6px 0; padding-left: 20px; }
+.pj .map-split { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: var(--cds-gap-lg); align-items: center; }
+@media (max-width: 900px) { .pj .map-split { grid-template-columns: minmax(0, 1fr); } }
+.pj .chart.map { display: flex; flex-direction: column; align-items: center; }
+.pj .maplab { font-size: 11px; font-weight: 600; fill: var(--color-fg); paint-order: stroke; stroke: var(--color-panel); stroke-width: 3px; }
+.pj .ramp { display: flex; align-items: center; gap: 8px; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin-top: 6px; }
+.pj .ramp i { width: 140px; height: 8px; border-radius: 4px; display: inline-block; }
+.pj .cal { position: relative; margin-top: var(--cds-gap-sm); }
+.pj .cal svg text { font-size: 11px; fill: var(--color-fg-muted); }
+.pj .ctab-row { display: grid; grid-template-columns: minmax(0, 1fr) 88px minmax(0, 0.9fr); gap: 10px; align-items: center; padding: 5px 0; border-bottom: 1px solid var(--color-border-line); font-size: var(--cds-font-size-caption); }
+.pj .ctab-head { color: var(--color-fg-muted); padding-top: 0; }
+.pj .ctab-row .n { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pj .ctab-row .v { display: flex; flex-direction: column; gap: 3px; }
+.pj .ctab-row .v b { font-weight: 500; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pj .ctab-row .v i { height: 6px; border-radius: 3px; display: block; }
+.pj .ctab-row.on .n { font-weight: 700; }
+.pj .ctab-row.dim { opacity: .4; }
+.pj .ctab-row:not(.ctab-head):not(.other):hover { background: var(--soft); }
+@media print { .pj .filters { display: none; } .pj .tbl-wrap { overflow: visible; } }
+
+.mini{font-size:13px;background:none;border:1px solid var(--rule);color:var(--ink);padding:4px 10px;cursor:pointer;min-height:36px}
+.mini:hover{border-color:var(--ink)}
+.go{font-weight:700;background:var(--brick);color:#fff;border:0;padding:0 20px;min-height:48px;cursor:pointer}
+.go[disabled]{opacity:.5;cursor:default}
+.go.stop{background:var(--ink);color:var(--bg)}
+aside h2,.upd h2{font-size:16px;margin:0 0 8px;font-weight:700}
+.facts{margin:24px 0 0;border-top:1px solid var(--ink)}
+.facts div{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--rule);font-size:14px}
+.facts dt{color:var(--mute)}.facts dd{margin:0;text-align:right;font-weight:500}
+.note{font-size:13px;color:var(--mute);margin:14px 0 0}
+
+.upd{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,340px);gap:24px;align-items:start}
+@media(max-width:900px){.upd{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--panel);border:1px solid var(--rule);padding:18px;margin-bottom:18px}
+.drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;min-height:180px;border:2px dashed var(--rule);padding:22px;cursor:pointer;background:var(--soft)}
+.drop.over{border-color:var(--brick);background:var(--panel)}
+.drop b{font-size:19px}
+.drop .pick{font-weight:700;color:#fff;background:var(--brick);padding:10px 18px;min-height:44px;display:inline-flex;align-items:center}
+.drop input{position:absolute;width:1px;height:1px;opacity:0}
+.sub2{color:var(--mute);font-size:14px;margin:4px 0 0}
+.result h3{font-size:20px;margin:0 0 4px;line-height:1.25}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.chip{border:1px solid var(--rule);padding:4px 10px;font-size:14px;background:var(--soft)}
+.chip.bad{border-color:var(--brick);color:var(--brick)}
+.chip.ok{border-color:var(--color-ok);color:var(--color-ok)}
+.upd table{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px}
+.upd th{text-align:left;font-weight:600;color:var(--mute);padding:6px 8px;border-bottom:1px solid var(--ink);white-space:nowrap}
+.upd td{padding:8px;border-bottom:1px solid var(--rule);vertical-align:top}
+.upd td.num,.upd th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.upd select{min-height:40px;padding:4px 6px;border:1px solid var(--rule);background:var(--panel);color:var(--ink);font-size:14px;max-width:100%}
+.warn{border-left:4px solid var(--color-warn);background:var(--soft);padding:10px 12px;margin:10px 0;font-size:14px}
+.badline{border-left:4px solid var(--brick);background:var(--soft);padding:10px 12px;margin:10px 0;font-size:14px}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;align-items:center}
+.btn2{background:var(--panel);border:1px solid var(--ink);color:var(--ink);padding:0 16px;min-height:44px;cursor:pointer;font-weight:600}
+.btn2:hover{background:var(--soft)}
+.btn2[disabled]{opacity:.5;cursor:default}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:1px 8px;border:1px solid currentColor;white-space:nowrap}
+.tag.done{color:var(--color-ok)}.tag.hold{color:var(--color-warn)}
+.cols{columns:2;font-size:13px;color:var(--mute);margin:8px 0 0;padding-left:18px}
+.cols b{color:var(--ink);font-weight:600}
+.hist{list-style:none;margin:0;padding:0;font-size:14px}
+.hist li{padding:9px 0;border-bottom:1px solid var(--rule)}
+.hist .m{color:var(--mute);font-size:13px}
+.confirm{margin-top:8px;font-size:14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.msgline{font-size:14px;margin-top:10px;min-height:20px}
+.msgline.good{color:var(--color-ok)}.msgline.bad{color:var(--brick)}
+@media(max-width:600px){.upd table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+
+.pj .kick { font-size: 12px; letter-spacing: .04em; text-transform: uppercase; color: var(--color-fg-muted); margin: 0 0 4px; }
+.pj h2.find { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: 20px; line-height: 1.3; margin: 0 0 var(--cds-gap-md); }
+.pj .credit { font-size: 11px; color: var(--color-fg-muted); margin: 8px 0 0; }
+.pj .filters.mini { margin: 0 0 var(--cds-gap-sm); border: 0; padding: 0; background: none; box-shadow: none; }
+.pj .bl { display: flex; flex-direction: column; }
+.pj .bl-row { display: grid; grid-template-columns: minmax(0, 40%) minmax(0, 1fr); gap: 14px; align-items: center; padding: 9px 0; border-bottom: 1px solid var(--color-border-line); font-size: var(--cds-font-size-caption); }
+.pj .bl-row:last-child { border-bottom: 0; }
+.pj .bl-n { line-height: 1.3; }
+.pj .bl-b { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.pj .bl-b i { display: block; height: 10px; border-radius: 0 4px 4px 0; flex: none; }
+.pj .bl-b b { font-weight: 500; white-space: nowrap; }
+.pj .bl-row.other { color: var(--color-fg-muted); }
+.pj .bl-row.on .bl-n { font-weight: 700; }
+.pj .bl-row.dim { opacity: .4; }
+.pj .bl-row[role=button]:hover { background: var(--soft); }
+.pj .blist { position: relative; }
+
+.pj .vnav { display: flex; gap: 2px; overflow-x: auto; scrollbar-width: thin; margin: 0 0 10px; border-bottom: 1px solid var(--rule); -webkit-overflow-scrolling: touch; }
+.pj .vnav button { flex: none; font: inherit; font-size: 14px; font-weight: 600; white-space: nowrap; background: none; border: 0; border-bottom: 3px solid transparent; color: var(--color-fg-muted); padding: 8px 12px 7px; min-height: 40px; cursor: pointer; }
+.pj .vnav button:hover { color: var(--color-fg); }
+.pj .vnav button.on { color: var(--color-fg); border-bottom-color: var(--c1); }
+.pj .vnav button:focus-visible { outline: 2px solid var(--c1); outline-offset: -2px; }
+.pj .pane { display: grid; gap: var(--cds-gap-md); }
+.pj .pane[hidden] { display: none; }
+.pj .intro { margin: 0; color: var(--color-fg-muted); font-size: 14px; max-width: 72ch; }
+.pj .vtd > summary { cursor: pointer; font-weight: 600; padding: 10px 0; }
+.pj .vt-bar { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin: 0 0 8px; }
+.pj .vt-bar .sub, .pj .csv-msg { font-size: 13px; color: var(--color-fg-muted); }
+.pj .vtd .tbl-wrap { max-height: 420px; overflow: auto; }
+.pj table.vtable { width: 100%; border-collapse: collapse; font-size: 13px; }
+.pj table.vtable th { position: sticky; top: 0; background: var(--color-panel); text-align: left; font-weight: 600; border-bottom: 1px solid var(--color-border-line); padding: 6px 8px; white-space: nowrap; }
+.pj table.vtable td { border-bottom: 1px solid var(--rule); padding: 5px 8px; vertical-align: top; }
+.pj table.vtable .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pj .card .sub { font-size: 13px; color: var(--color-fg-muted); margin: 8px 0 0; }
+.pj .btn2.csv { font: inherit; font-size: 13px; border: 1px solid var(--color-border-line); background: var(--color-panel); color: var(--color-fg); border-radius: var(--cds-radius); padding: 5px 10px; cursor: pointer; }
+.pj .btn2.csv:hover { background: var(--soft); }
+@media (max-width: 700px) {
+  .pj .fbar { position: static; }
+  .pj #filters { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .pj #filters label { display: flex; flex-direction: column; min-width: 0; }
+  .pj #filters select { width: 100%; min-width: 0; }
+  .pj #filters .reset { align-self: end; min-height: 40px; }
+  .pj .vnav { position: sticky; top: 0; z-index: 21; background: var(--bg); }
+}
+
+/* Takeaways and focus */
+.pj .tk-verdict { border-left: 4px solid var(--c1); }
+.pj .tk-hl { font-family: var(--font-anthropic-serif); font-size: 20px; line-height: 1.45; margin: 4px 0 0; max-width: 80ch; }
+.pj .tk-sec { font-size: 18px; font-weight: 600; margin: 22px 0 10px; }
+.pj .tk-list { display: grid; gap: var(--cds-gap-md); }
+.pj .tk-head { display: grid; grid-template-columns: auto 1fr auto; gap: 14px; align-items: start; }
+.pj .tk-n { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 50%; background: var(--soft); border: 1px solid var(--rule); font-weight: 700; font-size: 14px; }
+.pj .tk-t { font-size: 17px; font-weight: 600; line-height: 1.35; margin: 0; }
+.pj .tk-v { text-align: right; max-width: 220px; }
+.pj .tk-v b { display: block; font-family: var(--font-anthropic-serif); font-weight: 400; font-size: 24px; white-space: nowrap; }
+.pj .tk-v span { display: block; font-size: 12px; color: var(--color-fg-muted); line-height: 1.3; }
+.pj .tk-ev { margin: 10px 0 0 44px; font-size: 14px; line-height: 1.5; }
+.pj .tk-g { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 24px; margin: 12px 0 0 44px; padding-top: 12px; border-top: 1px solid var(--rule); }
+.pj .tk-g dt, .pj .tk-g1 dt { font-size: 12px; letter-spacing: .04em; text-transform: uppercase; color: var(--color-fg-muted); margin: 0 0 2px; }
+.pj .tk-g dd, .pj .tk-g1 dd { margin: 0; font-size: 14px; line-height: 1.45; }
+.pj .tk-dec dd { font-weight: 600; }
+.pj .tk-foot { margin: 12px 0 0 44px; }
+.pj .tk-focus { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: var(--cds-gap-md); }
+.pj .tk-f p { font-size: 14px; line-height: 1.5; margin: 6px 0 0; }
+.pj .tk-g1 { display: grid; gap: 8px; margin: 12px 0 0; padding-top: 10px; border-top: 1px solid var(--rule); }
+.pj .tk-lim ul { margin: 0; padding-left: 18px; display: grid; gap: 8px; font-size: 14px; line-height: 1.5; }
+@media (max-width: 700px) {
+  .pj .tk-head { grid-template-columns: auto 1fr; }
+  .pj .tk-v { grid-column: 2; text-align: left; max-width: none; }
+  .pj .tk-ev, .pj .tk-g, .pj .tk-foot { margin-left: 0; }
+  .pj .tk-g { grid-template-columns: 1fr; }
+  .pj .tk-hl { font-size: 18px; }
+}
+
+/* ===== Premium agrochemical theme (v14) ===== */
+:root{
+--bg:light-dark(#f3f6f1,#0d1512);--panel:light-dark(#ffffff,#15201b);--ink:light-dark(#10231b,#e6efe8);--mute:light-dark(#55665c,#9db0a4);--rule:light-dark(#dce5dd,#283a31);--soft:light-dark(#edf3ee,#1b2922);
+--brick:light-dark(#c2410c,#f97316);
+--brand:light-dark(#065f46,#34d399);--brand-ink:light-dark(#064e3b,#a7f3d0);--gold:light-dark(#b8860b,#e9c46a);
+--c1:light-dark(#047857,#10b981);--c2:light-dark(#ea580c,#ea580c);--c3:light-dark(#2563eb,#3b82f6);--c4:light-dark(#a16207,#ca8a04);--c5:light-dark(#9333ea,#a855f7);--c6:light-dark(#64748b,#94a3b8);
+--color-bad:light-dark(#c2410c,#fb7a4a);--color-warn:light-dark(#b7791f,#e9b949);--color-ok:light-dark(#047857,#34d399);
+--cds-radius:10px;--shadow:0 1px 2px light-dark(rgba(16,35,27,.06),rgba(0,0,0,.4)),0 6px 18px light-dark(rgba(16,35,27,.06),rgba(0,0,0,.25));
+}
+:focus-visible{outline-color:var(--brand)}
+.top{position:relative;align-items:center;border:0;border-radius:16px;padding:22px 26px;color:#f4fbf6;
+ background:radial-gradient(1200px 300px at 100% 0%,rgba(233,196,106,.22),transparent 60%),linear-gradient(120deg,#052e22 0%,#065f46 48%,#0f766e 100%);
+ box-shadow:0 10px 30px rgba(6,78,59,.22)}
+.top::after{content:"";position:absolute;left:26px;right:26px;bottom:0;height:3px;border-radius:3px;background:linear-gradient(90deg,#e9c46a,#c9a227 40%,transparent)}
+.top .eyebrow{margin:0 0 4px;font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:#e9c46a}
+.top h1{color:#ffffff}
+.top .meta{color:#bfe3d2}
+nav.tabs{gap:4px;padding:4px;border-radius:999px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18)}
+nav.tabs a{border:0;margin:0;border-radius:999px;background:transparent;color:#e7f5ee;min-height:40px;padding:0 18px}
+nav.tabs a:hover{background:rgba(255,255,255,.12)}
+nav.tabs a[aria-current=page]{background:linear-gradient(180deg,#f2d27e,#e0b34a);color:#1f2a14;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+nav.tabs a:focus-visible{outline:2px solid #e9c46a;outline-offset:2px}
+.view{margin-top:18px}
+.pj .vnav{gap:6px;padding:6px;margin:0 0 12px;border:1px solid var(--rule);border-radius:999px;background:var(--panel);box-shadow:var(--shadow)}
+.pj .vnav button{border:0;border-radius:999px;padding:7px 15px;min-height:38px;font-size:14px;color:var(--mute);transition:background .15s,color .15s}
+.pj .vnav button:hover{background:var(--soft);color:var(--ink)}
+.pj .vnav button.on{color:#fff;background:linear-gradient(135deg,#065f46,#0f766e);box-shadow:0 2px 8px rgba(6,95,70,.3)}
+.pj .vnav button[data-v=takeaways]{color:var(--gold)}
+.pj .vnav button[data-v=takeaways].on{color:#1f2a14;background:linear-gradient(180deg,#f2d27e,#e0b34a);box-shadow:0 2px 8px rgba(184,134,11,.3)}
+.pj .vnav button:focus-visible{outline:2px solid var(--brand);outline-offset:1px}
+.pj .card{border-radius:14px;border-color:var(--rule);box-shadow:var(--shadow)}
+.pj .tiles .tile{overflow:hidden}
+.pj .tiles .tile::before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:var(--c1)}
+.pj .tiles .tile:nth-child(5n+2)::before{background:var(--c3)}
+.pj .tiles .tile:nth-child(5n+3)::before{background:var(--c4)}
+.pj .tiles .tile:nth-child(5n+4)::before{background:var(--c5)}
+.pj .tiles .tile:nth-child(5n+5)::before{background:var(--c2)}
+.pj .tile.alert::before{background:var(--color-bad)}
+.pj .kick{color:var(--brand);font-weight:600}
+.pj .dash-select{border-radius:8px}
+.pj .dash-select:focus-visible{outline:2px solid var(--brand);outline-offset:1px}
+.pj .btn{border-radius:999px}
+.pj .btn.primary{background:var(--brand);border-color:var(--brand);color:light-dark(#fff,#062a1e)}
+.btn2{border-radius:999px;border-color:var(--brand);color:var(--brand-ink)}
+.btn2:hover{background:var(--soft)}
+.pj .btn2.csv{border-radius:999px}
+.chip{border-radius:999px}
+.pj .tk-verdict{border-left:0;background:linear-gradient(135deg,light-dark(#ecfdf5,#11261d),light-dark(#fffaf0,#1d1f15));border:1px solid light-dark(#cfe9dc,#264a39)}
+.pj .tk-verdict::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:4px;border-radius:0 4px 4px 0;background:linear-gradient(180deg,#e9c46a,#047857)}
+.pj .tk-n{background:linear-gradient(135deg,#065f46,#0f766e);color:#fff;border:0}
+.pj .tk-v b{color:var(--brand-ink)}
+.pj .tk-f{border-top:4px solid var(--gold)}
+.pj .tk-dec dd{color:var(--brand-ink)}
+.pj .tk-sec{color:var(--ink)}
+.panel{border-radius:14px;box-shadow:var(--shadow)}
+.drop{border-radius:14px;border-color:light-dark(#9fd3bd,#2f5f4b);background:light-dark(#f2faf6,#13221b)}
+.pj .toggle .btn.on,.pj .fbar .reset:not(:disabled){background:var(--brand);border-color:var(--brand);color:light-dark(#fff,#062a1e)}
+.pj .fchip{border-color:var(--brand);color:var(--brand-ink);background:light-dark(#ecfdf5,#12261d)}
+.go{border-radius:999px;background:linear-gradient(135deg,#065f46,#0f766e)}
+.go.stop{background:var(--ink)}
+.pj .faults tbody tr.on{box-shadow:inset 3px 0 0 var(--brand)}
+@media (max-width:700px){
+ .top{padding:18px 18px 20px;border-radius:14px}
+ .top::after{left:18px;right:18px}
+ .pj .vnav{border-radius:14px}
+}
+
+/* ===== Polish pass (v15): app layout, side menu, motion ===== */
+body{background:radial-gradient(900px 420px at 0% -8%,light-dark(rgba(4,120,87,.09),rgba(16,185,129,.07)),transparent 62%),radial-gradient(800px 380px at 100% 0%,light-dark(rgba(184,134,11,.07),rgba(233,196,106,.05)),transparent 60%),var(--bg);background-attachment:fixed}
+.wrap{max-width:1480px;padding:20px 22px 56px}
+.ic{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+/* header */
+.top{padding:20px 24px}
+.brandrow{display:flex;align-items:center;gap:14px}
+.logo{width:46px;height:46px;flex:none;border-radius:13px;display:grid;place-items:center;background:linear-gradient(145deg,#f2d27e,#c9a227);box-shadow:0 4px 14px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.45)}
+.logo svg{width:28px;height:28px;fill:#064e3b;stroke:#064e3b;stroke-width:1.6;stroke-linecap:round}
+.logo svg path+path{stroke:#f6e7b8}
+.top h1{font-size:clamp(24px,3.2vw,34px);letter-spacing:-.02em;font-weight:700}
+.top .eyebrow{font-size:11.5px;letter-spacing:.14em}
+.top .meta{margin-top:10px;font-size:13.5px}
+nav.tabs{padding:5px;gap:4px;background:rgba(0,0,0,.18);border-color:rgba(255,255,255,.14);backdrop-filter:blur(6px)}
+nav.tabs a{gap:8px;min-height:40px;padding:0 16px;font-size:14.5px;transition:background .2s,color .2s,box-shadow .2s}
+nav.tabs a .ic{width:17px;height:17px;opacity:.85}
+nav.tabs a[aria-current=page] .ic{opacity:1}
+/* side menu */
+.pj .vnav{display:flex;gap:4px;margin:0;padding:6px;border:1px solid var(--rule);border-radius:16px;background:var(--panel);box-shadow:var(--shadow);overflow-x:auto;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}
+.pj .vnav::-webkit-scrollbar{display:none}
+.pj .vnav .vn-grp{display:none}
+.pj .vnav button{display:inline-flex;align-items:center;gap:8px;flex:none;border:0;border-radius:11px;padding:8px 14px;min-height:40px;font-size:14px;font-weight:600;color:var(--mute);background:transparent;transition:background .2s,color .2s,box-shadow .2s,transform .2s}
+.pj .vnav button .ic{opacity:.8;transition:opacity .2s,transform .2s}
+.pj .vnav button:hover{background:var(--soft);color:var(--ink)}
+.pj .vnav button:hover .ic{opacity:1}
+.pj .vnav button.on{color:#fff;background:linear-gradient(135deg,#065f46,#0f766e);box-shadow:0 4px 12px rgba(6,95,70,.28)}
+.pj .vnav button.on .ic{opacity:1}
+.pj .vnav button[data-v=takeaways]{color:light-dark(#8a6508,#e9c46a);background:light-dark(#fdf6e3,#262212)}
+.pj .vnav button[data-v=takeaways].on{color:#1f2a14;background:linear-gradient(135deg,#f2d27e,#d9a93a);box-shadow:0 4px 12px rgba(184,134,11,.3)}
+.pj-main{display:flex;flex-direction:column;gap:var(--cds-gap-lg);min-width:0}
+@media (min-width:1080px){
+ .pj{display:grid;grid-template-columns:236px minmax(0,1fr);gap:24px;align-items:start}
+ .pj .vnav{position:sticky;top:16px;flex-direction:column;align-items:stretch;gap:2px;padding:12px 10px;overflow:visible;-webkit-mask-image:none;mask-image:none;max-height:calc(100vh - 32px)}
+ .pj .vnav .vn-grp{display:block;margin:14px 10px 6px;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
+ .pj .vnav .vn-grp:first-child{margin-top:4px}
+ .pj .vnav button{width:100%;justify-content:flex-start;padding:9px 12px;font-size:14.5px;text-align:left;position:relative}
+ .pj .vnav button:hover:not(.on){transform:translateX(2px)}
+ .pj .vnav button.on::after{content:"";position:absolute;right:10px;width:6px;height:6px;border-radius:50%;background:#e9c46a}
+ .pj .vnav button[data-v=takeaways].on::after{background:#064e3b}
+ .pj .vnav button[data-v=takeaways]{margin-top:2px}
+}
+/* filter bar */
+.pj .fbar{top:12px;padding:0;margin:0;border-bottom:0;background:transparent}
+.pj .fbar::before{content:"";position:absolute;left:-4px;right:-4px;top:-13px;height:40px;z-index:-1;background:linear-gradient(var(--bg) 55%,transparent);pointer-events:none}
+@media (max-width:1079px){.pj .fbar::before{display:none}}
+.pj #filters{padding:12px 14px;border:1px solid var(--rule);border-radius:16px;background:var(--panel);box-shadow:var(--shadow);gap:10px 12px}
+.pj #filters label{font-size:11.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);gap:5px}
+.pj .dash-select{border-radius:10px;min-height:40px;padding:6px 10px;background-color:var(--soft);border-color:transparent;font-size:14px;transition:border-color .2s,background-color .2s,box-shadow .2s;cursor:pointer}
+.pj .dash-select:hover{border-color:light-dark(#9fd3bd,#2f5f4b);background-color:var(--panel)}
+.pj .dash-select:focus-visible{outline:0;border-color:var(--brand);box-shadow:0 0 0 3px light-dark(rgba(4,120,87,.18),rgba(52,211,153,.25))}
+.pj #filters .reset{margin-left:auto;padding:6px 16px}
+@media (min-width:1080px){.pj #filters{display:grid;grid-template-columns:repeat(5,minmax(0,1fr)) auto;align-items:end}.pj #filters select{max-width:none;min-width:0;width:100%}}
+/* cards and tiles */
+.pj .card{border-radius:16px;transition:box-shadow .25s,border-color .25s,transform .25s}
+.pj .card:hover{box-shadow:0 2px 4px light-dark(rgba(16,35,27,.06),rgba(0,0,0,.4)),0 14px 34px light-dark(rgba(16,35,27,.10),rgba(0,0,0,.35));border-color:light-dark(#c7dccd,#33493e)}
+.pj .tiles .tile:hover{transform:translateY(-3px)}
+.pj .tile .val{font-weight:650;letter-spacing:-.015em}
+.pj .tile .lab{font-weight:600;letter-spacing:.01em}
+.pj .kick{display:flex;align-items:center;gap:7px;font-size:11.5px;letter-spacing:.12em;font-weight:700}
+.pj .kick::before{content:"";width:7px;height:7px;border-radius:2px;background:linear-gradient(135deg,var(--c1),#e9c46a);flex:none}
+.pj h2.find{font-weight:600;letter-spacing:-.01em}
+.pj .lede{letter-spacing:-.005em}
+.pj table.vtable tbody tr{transition:background .15s}
+.pj table.vtable tbody tr:hover{background:var(--soft)}
+/* view change */
+/* Update data polish (v15) */
+.drop .pick{border-radius:999px;background:linear-gradient(135deg,#065f46,#0f766e);color:#fff;box-shadow:0 4px 12px rgba(6,95,70,.28);transition:transform .2s,box-shadow .2s}
+.drop:hover .pick{transform:translateY(-1px);box-shadow:0 8px 18px rgba(6,95,70,.32)}
+.mini{border-radius:999px;padding:4px 14px;transition:border-color .2s,background .2s,color .2s}
+.mini:hover{border-color:var(--brand);color:var(--brand-ink);background:var(--soft)}
+.mini.danger:hover{border-color:var(--brick);color:var(--brick)}
+/* India map (v16) */
+:root{--m1:light-dark(#cdeadb,#1f4536);--m2:light-dark(#a9dcc3,#22664f);--m3:light-dark(#62b893,#26896a);--m4:light-dark(#22876a,#2fb085);--m5:light-dark(#064e3b,#72e6b9)}
+.pj .chart.map{position:relative;padding:6px 0 0}
+.pj .imap{overflow:visible}
+.pj .imap-land{filter:drop-shadow(0 10px 18px light-dark(rgba(6,78,59,.16),rgba(0,0,0,.45)))}
+.pj .imap-st{stroke:var(--color-panel);stroke-width:.8;stroke-linejoin:round;transition:opacity .2s,stroke .15s,stroke-width .15s,filter .2s}
+.pj .imap-st.has{cursor:pointer}
+.pj .imap-st:hover{stroke:#d4a017;stroke-width:2}
+.pj .imap-st.dim{opacity:.32}
+.pj .imap-st.on{stroke:#d4a017;stroke-width:2.6}
+.pj .imap-none-bg{fill:light-dark(#eef2ee,#18231e)}
+.pj .imap-none-ln{stroke:light-dark(#d3ddd5,#33493e);stroke-width:2}
+.pj .imap-pin rect{fill:var(--color-panel);stroke:light-dark(#cfe3d8,#2e4a3d);stroke-width:1;filter:drop-shadow(0 2px 4px rgba(0,0,0,.18))}
+.pj .imap-pin text{font-size:11.5px;font-weight:700;fill:var(--color-fg)}
+.pj .imap-pin.lead rect{fill:#e9c46a;stroke:#c9a227}
+.pj .imap-pin.lead text{fill:#1f2a14}
+.pj .tip.maptip{white-space:normal;min-width:220px;max-width:280px;padding:12px 14px;border-radius:14px;border-color:var(--rule);box-shadow:0 12px 32px light-dark(rgba(16,35,27,.18),rgba(0,0,0,.5));font-size:13px}
+.pj .maptip .mt-name{font-weight:700;font-size:14px;color:var(--color-fg)}
+.pj .maptip .mt-val{font-size:20px;font-weight:700;letter-spacing:-.01em;margin:2px 0 6px;color:var(--color-fg)}
+.pj .maptip .mt-val span{font-size:12.5px;font-weight:600;color:var(--brand);margin-left:8px;letter-spacing:0}
+.pj .maptip .mt-bar{height:6px;border-radius:3px;background:var(--soft);overflow:hidden;margin:0 0 8px}
+.pj .maptip .mt-bar i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,var(--m3),var(--m5))}
+.pj .maptip .mt-row{color:var(--color-fg);line-height:1.45}
+.pj .maptip .mt-row.m{color:var(--mute)}
+.pj .maptip .mt-hint{margin-top:8px;padding-top:7px;border-top:1px solid var(--rule);font-size:11.5px;font-weight:600;letter-spacing:.04em;color:var(--gold)}
+.pj .imap-leg{width:100%;max-width:560px;margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--soft)}
+.pj .imap-leg-h{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);margin:0 0 8px}
+.pj .imap-leg-r{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.pj .imap-leg-c{display:flex;flex-direction:column;gap:3px;font-size:11.5px;color:var(--mute);line-height:1.25}
+.pj .imap-leg-c i{display:block;height:10px;border-radius:5px}
+.pj .imap-leg-c i.none{background:repeating-linear-gradient(45deg,light-dark(#eef2ee,#18231e) 0 3px,light-dark(#d3ddd5,#33493e) 3px 5px);border:1px solid var(--rule)}
+.pj .imap-leg-c b{font-size:11px;font-weight:600;color:var(--color-fg)}
+@media (max-width:520px){.pj .imap-leg-r{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:10px}}
+.pj .credit{font-size:11.5px;color:var(--mute);opacity:.8}
+@keyframes pjIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.pj .pane:not([hidden]){animation:pjIn .32s cubic-bezier(.2,.7,.2,1) both}
+.view:not([hidden]){animation:pjIn .3s ease both}
+@media (prefers-reduced-motion:reduce){.pj .pane:not([hidden]),.view:not([hidden]){animation:none}.pj .card,.pj .vnav button{transition:none}.pj .tiles .tile:hover,.pj .vnav button:hover:not(.on){transform:none}}
+@media (max-width:1079px){
+ .pj .vnav{position:sticky;top:0;z-index:21}
+ .pj .fbar{position:static}
+}
+@media (max-width:700px){
+ .wrap{padding:14px 12px 40px}
+ .top{padding:16px 16px 18px}
+ .logo{width:40px;height:40px;border-radius:11px}
+ .logo svg{width:24px;height:24px}
+ .brandrow{gap:11px}
+ nav.tabs{width:100%}
+ nav.tabs a{flex:1;justify-content:center;padding:0 10px}
+ .pj .vnav{border-radius:14px;padding:5px}
+ .pj .vnav button{padding:8px 12px;font-size:13.5px}
+ .pj #filters{padding:10px}
+ .pj #filters .reset{margin-left:0}
+}
+.pj .tile .val{white-space:normal;overflow-wrap:break-word;line-height:1.15}
+/* Chart mix (v17) */
+.pj .viz{min-height:0}
+.pj .dn{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+.pj .chart .dn-svg{flex:none;width:196px;height:196px;max-width:100%}
+.pj .dn-svg path{transition:opacity .15s}
+.pj .dn-cv{font-size:26px !important;font-weight:700;fill:var(--color-fg) !important;letter-spacing:-.02em}
+.pj .dn-cl{font-size:11px !important;fill:var(--cds-text-secondary)}
+.pj .dn-leg{flex:1 1 200px;min-width:0;display:grid;gap:2px;margin:0;padding:0;list-style:none}
+.pj .dn-row{all:unset;box-sizing:border-box;display:grid;grid-template-columns:12px minmax(0,1fr) auto auto;align-items:center;gap:10px;padding:7px 10px;border-radius:9px;font-size:13.5px;color:var(--color-fg);transition:background .15s}
+.pj button.dn-row{cursor:pointer}
+.pj button.dn-row:hover,.pj .dn-row.hl{background:var(--soft)}
+.pj button.dn-row:focus-visible{outline:2px solid var(--brand);outline-offset:-2px}
+.pj .dn-row.on{background:var(--soft);box-shadow:inset 0 0 0 1.5px var(--gold)}
+.pj .dn-row.dim{opacity:.45}
+.pj .dn-row i{width:12px;height:12px;border-radius:4px}
+.pj .dn-n{line-height:1.25;overflow-wrap:anywhere}
+.pj .dn-v{color:var(--cds-text-secondary);font-size:12.5px;text-align:right;white-space:nowrap}
+.pj .dn-row b{font-weight:650;text-align:right;min-width:3.2em}
+.pj .tm-cell{transition:opacity .15s}
+.pj .tm-cell.click{cursor:pointer}
+.pj .tm-cell:hover rect{filter:brightness(1.08)}
+.pj .chart text.tm-n{font-size:12.5px;font-weight:650;fill:var(--color-fg)}
+.pj .chart text.tm-v{font-size:11.5px;fill:var(--color-fg);opacity:.8}
+.pj .chart text.on-dark{fill:#fff}
+.pj .sk-scroll{margin:4px 0 0}
+.pj .sk-heads{display:flex;justify-content:space-between;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--cds-text-secondary);margin:2px 0 6px}
+.pj .sk-link{fill-opacity:.42;transition:fill-opacity .15s}
+.pj .sk-hover .sk-link{fill-opacity:.1}
+.pj .sk-hover .sk-link.hi{fill-opacity:.7}
+.pj .sk-node rect{rx:3px}
+.pj .sk-node{cursor:default}
+.pj .sk-node.click{cursor:pointer}
+.pj .chart text.sk-n{fill:var(--color-fg);font-weight:600;font-size:12.5px;paint-order:stroke;stroke:var(--panel);stroke-width:4px;stroke-linejoin:round}
+.pj .chart text.sk-v{font-size:11.5px;paint-order:stroke;stroke:var(--panel);stroke-width:4px;stroke-linejoin:round}
+.pj .bub{stroke:var(--panel);stroke-width:1.5px;fill-opacity:.78;cursor:pointer;transition:fill-opacity .15s}
+.pj .bub:hover{fill-opacity:1}
+.pj .chart text.bub-lab{fill:var(--color-fg);font-size:11.5px;font-weight:600;paint-order:stroke;stroke:var(--panel);stroke-width:3px}
+.pj .hm-cell{stroke:var(--panel);stroke-width:2px}
+.pj .chart text.hm-v{font-size:11px;fill:var(--color-fg)}
+.pj .chart text.on-dark,.pj .chart text.hm-v.on-dark,.pj .chart text.tm-n.on-dark,.pj .chart text.tm-v.on-dark{fill:light-dark(#fff,#04261b)}
+@media (max-width:560px){.pj .dn{justify-content:center}.pj .chart .dn-svg{width:168px;height:168px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <div class="brandrow">
+        <span class="logo" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M16 28c0-9 2-15 11-21-9 0-15 3-17 10-1 3 0 7 6 11z"/><path d="M16 28c0-6-1.5-10-6-13" fill="none"/></svg></span>
+        <div>
+          <p class="eyebrow">Crop protection · Managing Director’s view</p>
+          <h1>Agrochemical Sales Dashboard</h1>
+        </div>
+      </div>
+      <p class="meta" id="meta">Loading the saved register…</p>
+    </div>
+    <nav class="tabs" aria-label="Sections">
+      <a href="#dashboard" data-tab="dashboard"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>Dashboard</span></a>
+      <a href="#update" data-tab="update"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 16V4"/><path d="m7 9 5-5 5 5"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg><span>Update data</span></a>
+    </nav>
+  </header>
+  <section class="view" id="dashboard" aria-label="Dashboard">
+    <div class="banner" id="dash-empty" hidden><b>No complete months saved yet</b>Upload the sales register on the Update data tab, and the dashboard fills in from it.</div>
+    <div id="dash-root">
+<div class="pj">
+<nav class="vnav" aria-label="Views">
+  <p class="vn-grp" aria-hidden="true">Performance</p>
+  <button type="button" data-v="overview" class="on" aria-current="page"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/></svg><span>Overview</span></button>
+  <button type="button" data-v="customers"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7"/><path d="M18 14.5a6.5 6.5 0 0 1 3.5 5.5"/></svg><span>Customers</span></button>
+  <button type="button" data-v="products"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 3h6"/><path d="M10 3v6L4.5 18.5A1.8 1.8 0 0 0 6 21h12a1.8 1.8 0 0 0 1.5-2.5L14 9V3"/><path d="M7 15h10"/></svg><span>Products &amp; prices</span></button>
+  <button type="button" data-v="regions"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span>Regions</span></button>
+  <button type="button" data-v="team"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="3" width="16" height="18" rx="2.5"/><circle cx="12" cy="10" r="3"/><path d="M8 17a4 4 0 0 1 8 0"/></svg><span>Sales team</span></button>
+  <p class="vn-grp" aria-hidden="true">Operations</p>
+  <button type="button" data-v="orders"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2 6h11v10H2z"/><path d="M13 9h4.5l3.5 3.5V16h-8"/><circle cx="6" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg><span>Orders &amp; dispatch</span></button>
+  <button type="button" data-v="money"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 4h12"/><path d="M6 8.5h12"/><path d="M6 4h3.5a4.5 4.5 0 0 1 0 9H6l8 7"/></svg><span>Money due</span></button>
+  <button type="button" data-v="returns"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 7v5h5"/><path d="M3.5 12A8.5 8.5 0 1 0 6 6.2L3 9"/></svg><span>Returns</span></button>
+  <button type="button" data-v="stock"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5"/><path d="M12 13v8"/></svg><span>Stock &amp; GST</span></button>
+  <button type="button" data-v="quality"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3 4 6v6c0 4.5 3.4 8 8 9 4.6-1 8-4.5 8-9V6z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg><span>Data quality</span></button>
+  <p class="vn-grp" aria-hidden="true">Direction</p>
+  <button type="button" data-v="takeaways"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg><span>Takeaways &amp; focus</span></button>
+</nav>
+<div class="pj-main">
+<div class="fbar" id="fbar">
+<div class="filters" id="filters" role="group" aria-label="Filters">
+    <label>Month<select class="dash-select" data-draw="f-month" aria-label="Month" data-source="register"></select></label>
+    <label>Salesperson<select class="dash-select" data-draw="f-sp" aria-label="Salesperson" data-source="register"></select></label>
+    <label>Category<select class="dash-select" id="f-cat" aria-label="Category">
+      <option value="">All categories</option>
+      <option value="Technical (raw material)">Technical (raw material)</option>
+      <option value="Formulation">Formulation</option>
+    </select></label>
+    <label>State<select class="dash-select" data-draw="f-state" aria-label="State" data-source="base"></select></label>
+    <label>Customer<select class="dash-select" data-draw="f-cust" aria-label="Customer" data-source="register"></select></label>
+    <button class="btn reset" id="reset" type="button" disabled>Reset all</button>
+  </div>
+  <div class="active" id="active" hidden><span class="lab">Showing only</span><span id="active-chips"></span></div>
+  <div class="nomatch" id="nomatch" role="status" hidden><div><b>No sales match these filters.</b> <span id="nomatch-why"></span></div><button class="btn primary" type="button" id="nomatch-reset">Reset all filters</button></div>
+</div>
+
+<div class="pane" data-pane="overview">
+  <section class="tiles" id="kpis" aria-label="Headline figures">
+    <div class="card tile" id="tile-net" data-embeddable>
+      <p class="lab">Net sales</p>
+      <p class="val dash-skeleton" data-draw="k-net" data-source="kpis" data-field="net" data-row="0">—</p>
+      <div class="spark" data-draw="k-spark" data-source="monthly"></div>
+    </div>
+    <div class="card tile" id="tile-quiet" data-embeddable>
+      <p class="lab">Customers gone quiet</p>
+      <p class="val dash-skeleton" data-draw="k-quiet" data-source="summary" data-field="quietValue" data-row="0">—</p>
+      <p class="ctx"><span data-draw="k-quietn" data-source="summary" data-field="quietCount" data-row="0">—</span>, no order in 60+ days</p>
+    </div>
+    <div class="card tile" id="tile-slip" data-embeddable>
+      <p class="lab">Lost to lower prices</p>
+      <p class="val dash-skeleton" data-draw="k-slip" data-source="summary" data-field="slip" data-row="0">—</p>
+      <p class="ctx">vs first-month rates</p>
+    </div>
+    <div class="card tile" id="tile-due" data-embeddable>
+      <p class="lab">Still to fall due</p>
+      <p class="val dash-skeleton" data-draw="k-later" data-source="summary" data-field="dueLater" data-row="0">—</p>
+      <p class="ctx">after <span data-draw="asof" data-source="period">—</span></p>
+    </div>
+    <div class="card tile" id="tile-fault" data-embeddable>
+      <p class="lab">Invoices with errors</p>
+      <p class="val dash-skeleton" data-draw="k-fault" data-source="kpis" data-field="faultValue" data-row="0">—</p>
+      <p class="ctx"><span data-draw="k-faultdocs" data-source="kpis" data-field="faultDocs" data-row="0">—</span> documents</p>
+    </div>
+  </section>
+
+  <section class="card" id="map-card" data-embeddable>
+    <p class="kick">Where sales go</p>
+    <h2 class="find" data-draw="t-map" data-source="states">—</h2>
+    <div class="map-split">
+      <div class="chart map" data-draw="statemap" data-source="statesMap"></div>
+      <div data-draw="l-states" data-source="states"></div>
+    </div>
+    <p class="credit">State boundaries: DataMeet, CC BY 4.0</p>
+  </section>
+
+  <section class="card" id="flow-card" data-embeddable>
+    <p class="kick">How sales flow</p>
+    <h2 class="find" data-draw="t-flow" data-source="lines">—</h2>
+    <div class="chart sankey" data-draw="sankey" data-source="lines"></div>
+  </section>
+
+  <div class="grid2">
+    <section class="card" id="bridge-card" data-embeddable>
+      <p class="kick">Why sales moved</p>
+      <h2 class="find" data-draw="t-bridge" data-source="bridge">—</h2>
+      <div class="filters mini">
+        <label>From<select class="dash-select" data-draw="f-from" aria-label="From month" data-source="bridge"></select></label>
+        <label>To<select class="dash-select" data-draw="f-to" aria-label="To month" data-source="bridge"></select></label>
+        <div class="toggle" role="group" aria-label="Explain by">
+          <button class="btn by" type="button" data-by="product">By product</button>
+          <button class="btn by" type="button" data-by="customer">By customer</button>
+        </div>
+      </div>
+      <div class="chart" data-draw="bridge" data-source="bridge"></div>
+    </section>
+    <section class="card" id="risk-card" data-embeddable>
+      <p class="kick">Customers at risk</p>
+      <h2 class="find" data-draw="t-risk" data-source="healthAll">—</h2>
+      <div data-draw="l-risk" data-source="healthAll"></div>
+      <details class="more">
+        <summary>All customers</summary>
+        <div class="tbl-wrap" style="max-height: 400px; overflow-y: auto;">
+          <table class="faults" data-source="healthAll" data-row-key="cust" aria-label="All customers">
+            <thead><tr><th data-field="cust">Customer</th><th class="num" data-field="sales">Sales</th><th class="num" data-field="quiet">Days quiet</th><th data-field="signal">Signals</th></tr></thead>
+            <tbody data-draw="watch"></tbody>
+          </table>
+        </div>
+      </details>
+    </section>
+  </div>
+
+  <div class="grid2">
+    <section class="card" id="customers-card" data-embeddable>
+      <p class="kick">Top customers</p>
+      <h2 class="find" data-draw="t-cust" data-source="kpis">—</h2>
+      <div data-draw="l-cust" data-source="customers"></div>
+    </section>
+    <section class="card" id="groups-card" data-embeddable>
+      <p class="kick">Product groups</p>
+      <h2 class="find" data-draw="t-groups" data-source="groups">—</h2>
+      <div class="chart viz" data-draw="tm-groups" data-source="groups"></div>
+    </section>
+  </div>
+
+  <div class="grid2">
+    <section class="card" id="slip-card" data-embeddable>
+      <p class="kick">Price slippage</p>
+      <h2 class="find" data-draw="t-slip" data-source="summary">—</h2>
+      <div data-draw="l-slip" data-source="pricing"></div>
+    </section>
+    <section class="card" id="cash-card" data-embeddable>
+      <p class="kick">Money due</p>
+      <h2 class="find" data-draw="t-cash" data-source="cash">—</h2>
+      <div class="chart" data-draw="cash" data-source="cash"></div>
+      <ul class="legend"><li><i class="sw-dueby"></i>Due by <span data-draw="asof" data-source="period">—</span></li><li><i class="sw-later"></i>Due after</li></ul>
+    </section>
+  </div>
+
+  <section class="card" id="exceptions" data-embeddable>
+    <p class="kick">Errors to fix</p>
+    <h2 class="find" data-draw="t-faults" data-source="faults">—</h2>
+    <div data-draw="l-faults" data-source="faults"></div>
+    <div class="faultlines-wrap" id="faultlines-wrap" hidden>
+      <h2 style="margin-top: var(--cds-gap-lg)">Invoices behind <span data-draw="fault-name">—</span></h2>
+      <div class="tbl-wrap" style="max-height: 360px; overflow-y: auto;">
+        <table data-source="faultlines" data-row-key="key" aria-label="Invoices behind the selected error">
+          <thead><tr><th data-field="inv">Document</th><th data-field="date">Date</th><th data-field="cust">Customer</th><th data-field="prod">Product</th><th data-field="issue">What’s wrong</th><th class="num" data-field="value">Value</th></tr></thead>
+          <tbody data-draw="faultlines"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+</div>
+<div class="pane" data-pane="customers" hidden>
+  <p class="intro">Who buys, how concentrated sales are, and who has gone quiet. Click a customer to filter every view to them.</p>
+  <section class="tiles">
+    <div class="card tile"><p class="lab">Customers buying</p><p class="val dash-skeleton" data-draw="vk" data-k="vCustSum.count" data-f="int">—</p></div>
+    <div class="card tile"><p class="lab">New customers</p><p class="val dash-skeleton" data-draw="vk" data-k="vCustSum.newCount" data-f="int">—</p><p class="ctx">first order after the register’s first month</p></div>
+    <div class="card tile"><p class="lab">Sales per customer</p><p class="val dash-skeleton" data-draw="vk" data-k="vCustSum.perCust" data-f="inr">—</p><p class="ctx">net, in this period</p></div>
+    <div class="card tile"><p class="lab">Make up 80% of sales</p><p class="val dash-skeleton" data-draw="vk" data-k="vCustSum.n80" data-f="int">—</p><p class="ctx">customers</p></div>
+  </section>
+  <div class="grid2">
+    <section class="card">
+      <p class="kick">Biggest customers</p>
+      <h2 class="find" data-draw="t-vc-top" data-source="lines">—</h2>
+      <div data-draw="l-vc-top" data-source="lines"></div>
+    </section>
+    <section class="card">
+      <p class="kick">How concentrated sales are</p>
+      <h2 class="find" data-draw="t-vc-bands" data-source="lines">—</h2>
+      <div class="chart viz" data-draw="d-vc-bands" data-source="lines"></div>
+    </section>
+  </div>
+  <div class="grid2">
+    <section class="card">
+      <p class="kick">Customers each month</p>
+      <h2 class="find" data-draw="t-vc-months" data-source="lines">—</h2>
+      <div class="chart" data-draw="b-vc-months" data-source="lines"></div><ul class="legend"><li><i style="background:var(--c1)"></i>Bought before</li><li><i style="background:var(--c3)"></i>First order</li></ul>
+    </section>
+    <section class="card">
+      <p class="kick">Slowing down</p>
+      <h2 class="find" data-draw="t-vc-slow" data-source="lines">—</h2>
+      <div data-draw="l-vc-slow" data-source="lines"></div>
+    </section>
+  </div>
+  <section class="card">
+    <p class="kick">Value and how often they buy</p>
+    <h2 class="find" data-draw="t-bubbles" data-source="lines">—</h2>
+    <div class="chart bubbles" data-draw="bubbles" data-source="lines"></div>
+  </section>
+  <details class="more vtd">
+    <summary>All customers (<span class="vt-n">—</span>)</summary>
+    <div class="vt-bar"><button class="btn2 csv" type="button" data-csv="cust">Download as .csv</button><span class="csv-msg" role="status"></span></div>
+    <div data-draw="vt" data-t="cust" data-source="lines"></div>
+  </details>
+</div>
+<div class="pane" data-pane="products" hidden>
+  <p class="intro">What sells, under which brand and form, and at what price. Prices are value per KG or LTR, or per pack for unit lines.</p>
+  <section class="tiles">
+    <div class="card tile"><p class="lab">Products sold</p><p class="val dash-skeleton" data-draw="vk" data-k="vProdSum.products" data-f="int">—</p><p class="ctx">product codes</p></div>
+    <div class="card tile"><p class="lab">Brands sold</p><p class="val dash-skeleton" data-draw="vk" data-k="vProdSum.brands" data-f="int">—</p></div>
+    <div class="card tile"><p class="lab">Technical share</p><p class="val dash-skeleton" data-draw="vk" data-k="vProdSum.techShare" data-f="pct">—</p><p class="ctx">of net sales</p></div>
+    <div class="card tile"><p class="lab">Billed price vs MRP</p><p class="val dash-skeleton" data-draw="vk" data-k="vProdSum.mrpPct" data-f="pct">—</p><p class="ctx">on lines with an MRP</p></div>
+  </section>
+  <div class="grid2">
+    <section class="card">
+      <p class="kick">Top products</p>
+      <h2 class="find" data-draw="t-vp-top" data-source="lines">—</h2>
+      <div data-draw="l-vp-top" data-source="lines"></div>
+    </section>
+    <section class="card">
+      <p class="kick">Top brands</p>
+      <h2 class="find" data-draw="t-vp-brand" data-source="lines">—</h2>
+      <div class="chart viz" data-draw="tm-brands" data-source="lines"></div>
+    </section>
+  </div>
+  <div class="grid2">
+    <section class="card">
+      <p class="kick">Product form</p>
+      <h2 class="find" data-draw="t-vp-form" data-source="lines">—</h2>
+      <div class="chart viz" data-draw="d-vp-form" data-source="lines"></div>
+    </section>
+    <section class="card">
+      <p class="kick">Billed price as a share of MRP</p>
+      <h2 class="find" data-draw="t-vp-mrp" data-source="lines">—</h2>
+      <div data-draw="l-vp-mrp" data-source="lines"></div><p class="sub">Value per pack against the printed MRP, for the brands with most MRP-priced sales. Lower means a bigger trade discount.</p>
+    </section>
+  </div>
+  <section class="card">
+    <p class="kick">Product groups by month</p>
+    <h2 class="find" data-draw="t-heat" data-source="lines">—</h2>
+    <div class="chart heat" data-draw="heat" data-source="lines"></div>
+  </section>
+  <section class="card">
+    <p class="kick">Price slippage</p>
+    <h2 class="find" data-draw="t-slip" data-source="summary">—</h2>
+    <div data-draw="l-slip" data-source="pricing"></div>
+  </section>
+  <details class="more vtd">
+    <summary>All products (<span class="vt-n">—</span>)</summary>
+    <div class="vt-bar"><button class="btn2 csv" type="button" data-csv="prod">Download as .csv</button><span class="csv-msg" role="status"></span></div>
+    <div data-draw="vt" data-t="prod" data-source="lines"></div>
+  </details>
+</div>
+<div class="pane" data-pane="regions" hidden>
+  <p class="intro">Where sales are billed, city by city, and where the company carries the freight. Click a state to filter every view to it.</p>
+  <section class="tiles">
+    <div class="card tile"><p class="lab">States</p><p class="val dash-skeleton" data-draw="vk" data-k="vRegionSum.states" data-f="int">—</p><p class="ctx">with sales</p></div>
+    <div class="card tile"><p class="lab">Cities</p><p class="val dash-skeleton" data-draw="vk" data-k="vRegionSum.cities" data-f="int">—</p><p class="ctx">with sales</p></div>
+    <div class="card tile"><p class="lab">Top state</p><p class="val dash-skeleton" data-draw="vk" data-k="vRegionSum.topState" data-f="text">—</p></div>
+    <div class="card tile"><p class="lab">Freight paid by company</p><p class="val dash-skeleton" data-draw="vk" data-k="vRegionSum.paidShare" data-f="pct">—</p><p class="ctx">of sale value</p></div>
+  </section>
+  <section class="card">
+    <p class="kick">Where sales go</p>
+    <h2 class="find" data-draw="t-map" data-source="states">—</h2>
+    <div class="map-split">
+      <div class="chart map" data-draw="statemap" data-source="statesMap"></div>
+      <div data-draw="l-states" data-source="states"></div>
+    </div>
+    <p class="credit">State boundaries: DataMeet, CC BY 4.0</p>
+  </section>
+  <div class="grid2">
+    <section class="card">
+      <p class="kick">Top cities</p>
+      <h2 class="find" data-draw="t-vr-city" data-source="lines">—</h2>
+      <div data-draw="l-vr-city" data-source="lines"></div>
+    </section>
+    <section class="card">
+      <p class="kick">Freight the company pays, by state</p>
+      <h2 class="find" data-draw="t-vr-freight" data-source="lines">—</h2>
+      <div data-draw="l-vr-freight" data-source="lines"></div>
+    </section>
+  </div>
+  <details class="more vtd">
+    <summary>All states (<span class="vt-n">—</span>)</summary>
+    <div class="vt-bar"><button class="btn2 csv" type="button" data-csv="state">Download as .csv</button><span class="csv-msg" role="status"></span></div>
+    <div data-draw="vt" data-t="state" data-source="lines"></div>
+  </details>
+</div>
+<div class="pane" data-pane="team" hidden>
+  <p class="intro">How each salesperson’s book looks: sales, credit given, prices and returns. Click a name to filter every view to them.</p>
+  <section class="tiles">
+    <div class="card tile"><p class="lab">Salespeople</p><p class="val dash-skeleton" data-draw="vk" data-k="vTeamSum.people" data-f="int">—</p><p class="ctx">with sales</p></div>
+    <div class="card tile"><p class="lab">Top salesperson</p><p class="val dash-skeleton" data-draw="vk" data-k="vTeamSum.top" data-f="text">—</p></div>
+    <div class="card tile alert-if"><p class="lab">No salesperson</p><p class="val dash-skeleton" data-draw="vk" data-k="vTeamSum.unassigned" data-f="inr">—</p><p class="ctx">of net sales</p></div>
+    <div class="card tile alert-if"><p class="lab">Sold below usual price</p><p class="val dash-skeleton" data-draw="vk" data-k="vTeamSum.below" data-f="inr">—</p><p class="ctx">gap to each product’s usual rate</p></div>
+  </section>
+  <div class="grid2">
+    <section class="card">
+      <p class="kick">Sales by salesperson</p>
+      <h2 class="find" data-draw="t-vs-net" data-source="lines">—</h2>
+      <div class="chart viz" data-draw="d-vs-net" data-source="lines"></div>
+    </section>
+    <section class="card">
+      <p class="kick">Credit given</p>
+      <h2 class="find" data-draw="t-vs-credit" data-source="lines">—</h2>
+      <div data-draw="l-vs-credit" data-source="lines"></div>
+    </section>
+  </div>
+  <div class="grid2">
+    <section class="card">
+      <p class="kick">Selling below usual price</p>
+      <h2 class="find" data-draw="t-vs-below" data-source="lines">—</h2>
+      <div data-draw="l-vs-below" data-source="lines"></div>
+    </section>
+    <section class="card">
+      <p class="kick">Returns</p>
+      <h2 class="find" data-draw="t-vs-ret" data-source="lines">—</h2>
+      <div data-draw="l-vs-ret" data-source="lines"></div>
+    </section>
+  </div>
+  <details class="more vtd">
+    <summary>Sales team scorecard (<span class="vt-n">—</span>)</summary>
+    <div class="vt-bar"><button class="btn2 csv" type="button" data-csv="team">Download as .csv</button><span class="csv-msg" role="status"></span></div>
+    <div data-draw="vt" data-t="team" data-source="lines"></div>
+  </details>
+</div>
+<div class="pane" data-pane="orders" hidden>
+  <p class="intro">How fast orders turn into invoices and dispatches, from the order and despatch columns of the register.</p>
+  <section class="tiles">
+    <div class="card tile"><p class="lab">Orders</p><p class="val dash-skeleton" data-draw="vk" data-k="vOrderSum.orders" data-f="int">—</p><p class="ctx">order numbers</p></div>
+    <div class="card tile"><p class="lab">Order to invoice</p><p class="val dash-skeleton" data-draw="vk" data-k="vOrderSum.medianDays" data-f="days">—</p><p class="ctx">median</p></div>
+    <div class="card tile"><p class="lab">Orders billed in parts</p><p class="val dash-skeleton" data-draw="vk" data-k="vOrderSum.parts" data-f="int">—</p><p class="ctx">on two or more invoices</p></div>
+    <div class="card tile alert-if"><p class="lab">Dispatched before invoice</p><p class="val dash-skeleton" data-draw="vk" data-k="vOrderSum.early" data-f="int">—</p><p class="ctx">invoices</p></div>
+  </section>
+  <div class="grid2">
+    <section class="card">
+      <p class="kick">Order to invoice</p>
+      <h2 class="find" data-draw="t-vo-o2i" data-source="lines">—</h2>
+      <div data-draw="l-vo-o2i" data-source="lines"></div>
+    </section>
+    <section class="card">
+      <p class="kick">Invoice to dispatch</p>
+      <h2 class="find" data-draw="t-vo-i2d" data-source="lines">—</h2>
+      <div data-draw="l-vo-i2d" data-source="lines"></div>
+    </section>
+  </div>
+  <section class="card">
+      <p class="kick">Customers who wait longest</p>
+      <h2 class="find" data-draw="t-vo-slowc" data-source="lines">—</h2>
+      <div data-draw="l-vo-slowc" data-source="lines"></div>
+    </section>
+  <details class="more vtd">
+    <summary>All orders, slowest first (<span class="vt-n">—</span>)</summary>
+    <div class="vt-bar"><button class="btn2 csv" type="button" data-csv="orders">Download as .csv</button><span class="csv-msg" role="status"></span></div>
+    <div data-draw="vt" data-t="orders" data-source="lines"></div>
+  </details>
+</div>
+<div class="pane" data-pane="money" hidden>
+  <p class="intro">When billed amounts fall due and on what terms. The register has no payments, so nothing here is shown as collected or overdue.</p>
+  <section class="tiles">
+    <div class="card tile"><p class="lab">Billed incl. GST</p><p class="val dash-skeleton" data-draw="vk" data-k="vMoneySum.billed" data-f="inr">—</p><p class="ctx">sale invoices</p></div>
+    <div class="card tile"><p class="lab">Fell due by</p><p class="val dash-skeleton" data-draw="vk" data-k="vMoneySum.dueBy" data-f="inr">—</p><p class="ctx"><span data-draw="asof" data-source="period">—</span></p></div>
+    <div class="card tile"><p class="lab">Still to fall due</p><p class="val dash-skeleton" data-draw="vk" data-k="vMoneySum.later" data-f="inr">—</p><p class="ctx">after that date</p></div>
+    <div class="card tile"><p class="lab">Credit days</p><p class="val dash-skeleton" data-draw="vk" data-k="vMoneySum.creditDays" data-f="days">—</p><p class="ctx">weighted by value</p></div>
+  </section>
+  <div class="grid2">
+    <section class="card">
+      <p class="kick">Money due by month</p>
+      <h2 class="find" data-draw="t-cash" data-source="cash">—</h2>
+      <div class="chart" data-draw="cash" data-source="cash"></div>
+      <ul class="legend"><li><i class="sw-dueby"></i>Due by <span data-draw="asof" data-source="period">—</span></li><li><i class="sw-later"></i>Due after</li></ul>
+    </section>
+    <section class="card">
+      <p class="kick">The weeks ahead</p>
+      <h2 class="find" data-draw="t-vm-weeks" data-source="lines">—</h2>
+      <div class="chart viz" data-draw="c-vm-weeks" data-source="lines"></div>
+    </section>
+  </div>
+  <div class="grid2">
+    <section class="card">
+      <p class="kick">Payment terms</p>
+      <h2 class="find" data-draw="t-vm-terms" data-source="lines">—</h2>
+      <div class="chart viz" data-draw="d-vm-terms" data-source="lines"></div>
+    </section>
+    <section class="card">
+      <p class="kick">Longest credit</p>
+      <h2 class="find" data-draw="t-vm-credit" data-source="lines">—</h2>
+      <div data-draw="l-vm-credit" data-source="lines"></div><p class="sub">Customers with at least 1% of sales.</p>
+    </section>
+  </div>
+  <section class="card">
+      <p class="kick">Freight terms</p>
+      <h2 class="find" data-draw="t-vm-freight" data-source="lines">—</h2>
+      <div data-draw="l-vm-freight" data-source="lines"></div>
+    </section>
+  <details class="more vtd">
+    <summary>All invoices by due date (<span class="vt-n">—</span>)</summary>
+    <div class="vt-bar"><button class="btn2 csv" type="button" data-csv="due">Download as .csv</button><span class="csv-msg" role="status"></span></div>
+    <div data-draw="vt" data-t="due" data-source="lines"></div>
+  </details>
+</div>
+<div class="pane" data-pane="returns" hidden>
+  <p class="intro">Goods sent back on Sale Return credit notes: when, from whom and what. Click a month bar to look at one month.</p>
+  <section class="tiles">
+    <div class="card tile alert-if"><p class="lab">Returns</p><p class="val dash-skeleton" data-draw="vk" data-k="vRetSum.value" data-f="inr">—</p><p class="ctx">credit notes value</p></div>
+    <div class="card tile"><p class="lab">Of sales</p><p class="val dash-skeleton" data-draw="vk" data-k="vRetSum.pct" data-f="pct1">—</p><p class="ctx">returns as a share</p></div>
+    <div class="card tile"><p class="lab">Credit notes</p><p class="val dash-skeleton" data-draw="vk" data-k="vRetSum.notes" data-f="int">—</p></div>
+    <div class="card tile"><p class="lab">Customers who returned</p><p class="val dash-skeleton" data-draw="vk" data-k="vRetSum.customers" data-f="int">—</p></div>
+  </section>
+  <section class="card">
+      <p class="kick">Returns each month</p>
+      <h2 class="find" data-draw="t-vx-months" data-source="lines">—</h2>
+      <div class="chart" data-draw="b-vx-months" data-source="lines"></div>
+    </section>
+  <div class="grid2">
+    <section class="card">
+      <p class="kick">By customer</p>
+      <h2 class="find" data-draw="t-vx-cust" data-source="lines">—</h2>
+      <div data-draw="l-vx-cust" data-source="lines"></div>
+    </section>
+    <section class="card">
+      <p class="kick">By product</p>
+      <h2 class="find" data-draw="t-vx-prod" data-source="lines">—</h2>
+      <div data-draw="l-vx-prod" data-source="lines"></div>
+    </section>
+  </div>
+  <section class="card">
+      <p class="kick">By salesperson</p>
+      <h2 class="find" data-draw="t-vx-sp" data-source="lines">—</h2>
+      <div data-draw="l-vx-sp" data-source="lines"></div>
+    </section>
+  <details class="more vtd">
+    <summary>All return lines (<span class="vt-n">—</span>)</summary>
+    <div class="vt-bar"><button class="btn2 csv" type="button" data-csv="ret">Download as .csv</button><span class="csv-msg" role="status"></span></div>
+    <div data-draw="vt" data-t="ret" data-source="lines"></div>
+  </details>
+</div>
+<div class="pane" data-pane="stock" hidden>
+  <p class="intro">Shelf life at the time of sale, how widely each lot went, and whether the GST split fits the bill-to state.</p>
+  <section class="tiles">
+    <div class="card tile alert-if"><p class="lab">Under 60% shelf life</p><p class="val dash-skeleton" data-draw="vk" data-k="vStockSum.low" data-f="inr">—</p><p class="ctx">sold that way</p></div>
+    <div class="card tile alert-if"><p class="lab">Sold after expiry</p><p class="val dash-skeleton" data-draw="vk" data-k="vStockSum.expired" data-f="int">—</p><p class="ctx">lines</p></div>
+    <div class="card tile"><p class="lab">Lots sold</p><p class="val dash-skeleton" data-draw="vk" data-k="vStockSum.lots" data-f="int">—</p></div>
+    <div class="card tile alert-if"><p class="lab">GST split doesn’t fit</p><p class="val dash-skeleton" data-draw="vk" data-k="vStockSum.gstWrong" data-f="inr">—</p><p class="ctx">value of those lines</p></div>
+  </section>
+  <div class="grid2">
+    <section class="card">
+      <p class="kick">Shelf life left at sale</p>
+      <h2 class="find" data-draw="t-vq-shelf" data-source="lines">—</h2>
+      <div data-draw="l-vq-shelf" data-source="lines"></div>
+    </section>
+    <section class="card">
+      <p class="kick">Lots that went widest</p>
+      <h2 class="find" data-draw="t-vq-lots" data-source="lines">—</h2>
+      <div data-draw="l-vq-lots" data-source="lines"></div>
+    </section>
+  </div>
+  <div class="grid2">
+    <section class="card">
+      <p class="kick">GST</p>
+      <h2 class="find" data-draw="t-vq-gst" data-source="lines">—</h2>
+      <div class="chart viz" data-draw="d-vq-gst" data-source="lines"></div><p class="sub">18% IGST is for out-of-state bills and 9% + 9% for in-state (Haryana) bills.</p>
+    </section>
+    <section class="card">
+      <p class="kick">Products with least shelf life</p>
+      <h2 class="find" data-draw="t-vq-low" data-source="lines">—</h2>
+      <div data-draw="l-vq-low" data-source="lines"></div>
+    </section>
+  </div>
+  <details class="more vtd">
+    <summary>Lines with stock or GST problems (<span class="vt-n">—</span>)</summary>
+    <div class="vt-bar"><button class="btn2 csv" type="button" data-csv="stock">Download as .csv</button><span class="csv-msg" role="status"></span></div>
+    <div data-draw="vt" data-t="stock" data-source="lines"></div>
+  </details>
+  <details class="more vtd">
+    <summary>All lots (<span class="vt-n">—</span>)</summary>
+    <div class="vt-bar"><button class="btn2 csv" type="button" data-csv="lots">Download as .csv</button><span class="csv-msg" role="status"></span></div>
+    <div data-draw="vt" data-t="lots" data-source="lines"></div>
+  </details>
+</div>
+<div class="pane" data-pane="quality" hidden>
+  <p class="intro">Errors on invoices and gaps in the register, so the billing team knows what to fix. Click an error to see the invoices behind it.</p>
+  <section class="tiles">
+    <div class="card tile"><p class="lab">Lines checked</p><p class="val dash-skeleton" data-draw="vk" data-k="vDqSum.lines" data-f="int">—</p></div>
+    <div class="card tile alert-if"><p class="lab">Lines flagged</p><p class="val dash-skeleton" data-draw="vk" data-k="vDqSum.errPct" data-f="pct">—</p><p class="ctx">by at least one check</p></div>
+    <div class="card tile alert-if"><p class="lab">Customers with 2+ codes</p><p class="val dash-skeleton" data-draw="vk" data-k="vDqSum.codes" data-f="int">—</p></div>
+    <div class="card tile"><p class="lab">Key fields filled</p><p class="val dash-skeleton" data-draw="vk" data-k="vDqSum.fill" data-f="pct">—</p><p class="ctx">on average</p></div>
+  </section>
+  <section class="card">
+    <p class="kick">Errors to fix</p>
+    <h2 class="find" data-draw="t-faults" data-source="faults">—</h2>
+    <div data-draw="l-faults" data-source="faults"></div>
+    <div class="faultlines-wrap" hidden>
+      <h2 style="margin-top: var(--cds-gap-lg)">Invoices behind <span data-draw="fault-name">—</span></h2>
+      <div class="tbl-wrap" style="max-height: 360px; overflow-y: auto;">
+        <table data-source="faultlines" data-row-key="key" aria-label="Invoices behind the selected error">
+          <thead><tr><th>Document</th><th>Date</th><th>Customer</th><th>Product</th><th>What’s wrong</th><th class="num">Value</th></tr></thead>
+          <tbody data-draw="faultlines"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+  <div class="grid2">
+    <section class="card">
+      <p class="kick">Blank fields</p>
+      <h2 class="find" data-draw="t-vd-fill" data-source="lines">—</h2>
+      <div data-draw="l-vd-fill" data-source="lines"></div>
+    </section>
+    <section class="card">
+      <p class="kick">Same customer, several codes</p>
+      <h2 class="find" data-draw="t-vd-codes" data-source="lines">—</h2>
+      <div data-draw="l-vd-codes" data-source="lines"></div>
+    </section>
+  </div>
+  <details class="more vtd">
+    <summary>Where each register column is used</summary>
+    <div class="tbl-wrap"><table class="vtable colmap">
+      <thead><tr><th>Register column</th><th>Used in</th></tr></thead>
+      <tbody>
+        <tr><td>Entry Type, Gross Sales</td><td>Every sales, returns and net figure</td></tr>
+        <tr><td>Customer Name, Customer Code</td><td>Customers, filters, health; Data quality (several codes)</td></tr>
+        <tr><td>Invoice No, Invoice Date</td><td>Months, invoices, credit notes, every lead time</td></tr>
+        <tr><td>Product code, Product Desc, Product Grp</td><td>Products, groups, price slippage, returns by product</td></tr>
+        <tr><td>Item Category name</td><td>Category filter, product form</td></tr>
+        <tr><td>Brand Name, MRP Price</td><td>Products and prices: brands, billed price vs MRP</td></tr>
+        <tr><td>Quantity, UOM, Unit price</td><td>Value per KG/LTR, price checks, price slippage, why sales moved</td></tr>
+        <tr><td>Salesperson Name</td><td>Salesperson filter, Sales team</td></tr>
+        <tr><td>Bill to Cust City, Bill to Cust State</td><td>Map, states, cities, state filter, city-in-wrong-state check</td></tr>
+        <tr><td>GST %, Amount To custs</td><td>GST check, billed total check, money due</td></tr>
+        <tr><td>Due Date, Payments Terms</td><td>Money due, payment terms, credit days, terms check</td></tr>
+        <tr><td>Freight Payment terms</td><td>Freight paid by the company, by state and overall</td></tr>
+        <tr><td>Order No, Order Date</td><td>Orders and dispatch: order to invoice, orders billed in parts</td></tr>
+        <tr><td>Despatch No, Despacth Date</td><td>Invoice to dispatch, dispatched-before-invoice check</td></tr>
+        <tr><td>Lot No., Mfg Date, Exp Date</td><td>Shelf life at sale, expiry checks, lots</td></tr>
+        <tr><td>Company</td><td>Not used</td></tr>
+        <tr><td>Month, Year, FY</td><td>Not used: worked out from Invoice Date, which is always filled</td></tr>
+        <tr><td>Net Sales</td><td>Not used: blank on returns, so net is Gross Sales of sales less returns</td></tr>
+      </tbody>
+    </table></div>
+  </details>
+</div>
+<div class="pane" data-pane="takeaways" hidden>
+  <div data-draw="vtake" data-source="lines"></div>
+</div>
+  <details id="notes">
+    <summary>How the figures and checks are worked out</summary>
+    <ul>
+      <li>The dashboard shows only months marked complete on the Update data tab: <span data-draw="period-detail" data-source="period">—</span>.</li>
+      <li>Sales are the “Gross Sales” of Sale lines; returns are the Sale Return lines. The register’s own “Net Sales” column leaves returns blank, so it is not used.</li>
+      <li>Why sales moved: for products sold in both months, price = change in value per KG/LTR × the later quantity, and volume = change in quantity × the earlier rate. Products sold in only one of the months count as new or not repeated. By customer, the change is split into customers who bought more, less, for the first time, or not at all.</li>
+      <li>Price slippage compares each later sale of a product with that product’s value per KG/LTR in the first month it was sold, for products with 4+ lines across 2+ months.</li>
+      <li>Customer health measures days from each customer’s last invoice to the last day of the latest month. Agrochemical demand is seasonal, so a quiet customer may simply be between seasons.</li>
+      <li>Owners in the fix list are suggestions by type of problem, not names from your organisation.</li>
+      <li>Value per KG or LTR is line value divided by quantity, because unit price is sometimes per pack (for example 6 x 1.4 Ltr).</li>
+      <li>GST 9% lines are billed at 18% in total (9% CGST + 9% SGST), so they are in-state (Haryana) sales.</li>
+      <li>The city check uses the city list in cityref.js; cities not in it are not tested.</li>
+    </ul>
+  </details>
+</div>
+</div>
+
+    </div>
+  </section>
+
+<section class="view" id="update" hidden aria-label="Update data">
+  <div class="upd">
+    <div>
+      <div class="panel">
+        <h2>Add the latest sales register</h2>
+        <label class="drop" id="drop" for="file">
+          <b>Drop the register file here</b>
+          <span class="sub2">Excel (.xlsx) or .csv, exported from the billing system</span>
+          <span class="pick">Choose a file</span>
+          <input type="file" id="file" accept=".xlsx,.xlsm,.csv,.tsv,.txt">
+        </label>
+        <p class="sub2" id="perm"></p>
+        <div id="result" class="result"></div>
+      </div>
+      <div class="panel">
+        <h2>Saved months</h2>
+        <p class="sub2">The dashboard shows only months marked complete. Upload a month again to replace it.</p>
+        <div id="months"></div>
+        <div class="msgline" id="months-msg" role="status"></div>
+      </div>
+    </div>
+    <aside>
+      <div class="panel">
+        <h2>What the file needs</h2>
+        <p class="sub2">One row per invoice line, with a header row. Column names are matched loosely, so the billing system’s own export works as it is. These columns are required:</p>
+        <ul class="cols" id="req-cols"></ul>
+        <p class="sub2">Dates can be in Excel date format, 2023-07-31 or 31-07-2023 (day first). Rows with a problem are listed and not saved.</p>
+        <div class="actions"><button class="btn2" id="tmpl" type="button">Download a blank template</button></div>
+        <div class="msgline" id="tmpl-msg" role="status"></div>
+      </div>
+      <div class="panel">
+        <h2>Recent uploads</h2>
+        <ul class="hist" id="hist"><li class="m">None yet</li></ul>
+      </div>
+    </aside>
+  </div>
+</section>
+
+</div>
+<script src="vendor/d3.min.js"></script>
+<script src="rt.js"></script>
+<script src="cityref.js"></script>
+<script src="calcs.js"></script>
+<script src="india.js"></script>
+<script src="draws.js"></script>
+<script src="lean.js"></script>
+<script src="views.js"></script>
+<script src="charts.js"></script>
+<script src="takeaways.js"></script>
+<script src="xlsx.js"></script>
+<script src="ingest.js"></script>
+<script src="sample-data.js"></script>
+<script src="local-store.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
